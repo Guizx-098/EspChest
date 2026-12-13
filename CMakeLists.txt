@@ -24,7 +24,7 @@ target_include_directories(EspChest PRIVATE
     "${PRELOADER_ANDROID_ROOT}/include"
 )
 
-target_link_libraries(EspChest PRIVATE preloader)
+target_link_libraries(EspChest PRIVATE preloader log)
 
 target_compile_options(EspChest PRIVATE
     -Wall -Wextra -Wpedantic
