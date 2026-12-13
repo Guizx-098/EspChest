@@ -16,11 +16,10 @@ jobs:
       - name: Setup XMake
         uses: xmake-io/github-action-setup-xmake@v1
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android NDK
-        run: sdkmanager "ndk;28.2.13676358"
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28c
 
       - name: Configure ARM64
         run: |
