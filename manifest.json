@@ -1,0 +1,8 @@
+{
+  "type": "preload-native",
+  "name": "EspChest",
+  "author": "Guizx-098",
+  "version": "1.0.0",
+  "entry": "libEspChest.so",
+  "minecraft_versions": []
+}

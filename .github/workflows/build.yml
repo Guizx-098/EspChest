@@ -13,26 +13,44 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup XMake
-        uses: xmake-io/github-action-setup-xmake@v1
-
-      - name: Install Android NDK
+      - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r28c
 
-      - name: Configure ARM64
+      - name: Install build tools
         run: |
-          xmake f -y -p android -a arm64-v8a -m release \
-            --ndk="$ANDROID_NDK_HOME" \
-            --ndk_sdkver=28 \
-            --ndk_stdcxx=c++_shared
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+
+      - name: Download Preloader SDK
+        run: |
+          git clone --depth 1 --branch 0.2.2 \
+            https://github.com/LiteLDev/preloader-android.git \
+            preloader-android
+
+      - name: Configure
+        run: |
+          cmake -S . -B build-android -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPRELOADER_ANDROID_ROOT="$GITHUB_WORKSPACE/preloader-android"
 
       - name: Compile
-        run: xmake -r -y
+        run: cmake --build build-android --parallel 2
 
-      - name: Upload library
+      - name: Package
+        run: |
+          mkdir -p dist/EspChest
+          cp manifest.json dist/EspChest/
+          cp build-android/libEspChest.so dist/EspChest/
+          cd dist/EspChest
+          zip -r ../EspChest.mcmod .
+
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: EspChest-ARM64
-          path: build/
+          path: dist/EspChest.mcmod
